@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stitch - Home Cinema</title>
+    <!-- Fontes do Google: Inter e Outfit para um visual moderno -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./css/styles.css">
+    <!-- Biblioteca para geração de PDF no cliente -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+<body>
+    <header class="app-header">
+        <div class="logo">
+            <h1>Stitch<span>Cinema</span></h1>
+        </div>
+    </header>
+
+    <main class="app-main" id="app-content">
+        <!-- Cena Única: Calculadora -->
+        <section id="scene-calculator" class="scene active fade-in">
+            <div class="scene-header">
+                <h2>Configuração de Cômodo e Tela</h2>
+                <p>Insira as dimensões do seu ambiente e o tamanho da tela para gerarmos os cálculos de projeção.</p>
+            </div>
+
+            <div class="room-config-layout">
+                <!-- Coluna Esquerda: Representação Visual (Diagrama) -->
+                <div class="visual-panel">
+                    <img src="img/diagrama.png" alt="Diagrama 3D da Sala" id="diagram-img" class="zoomable-image" style="max-width: 100%; border-radius: 10px; object-fit: cover; cursor: pointer;">
+                </div>
+
+                <!-- Coluna Direita: Campos de Entrada -->
+                <div class="input-panel">
+                    <div class="form-group">
+                        <label for="room-width">Largura do Cômodo (m)</label>
+                        <input type="number" id="room-width" placeholder="Ex: 4.5" step="0.1" min="1">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="room-length">Comprimento do Cômodo (m)</label>
+                        <input type="number" id="room-length" placeholder="Ex: 6.0" step="0.1" min="1">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="room-height">Altura do Cômodo (m)</label>
+                        <input type="number" id="room-height" placeholder="Ex: 2.8" step="0.1" min="1">
+                    </div>
+                    
+                    <h4 style="margin-top: 1.5rem; margin-bottom: 1rem; color: var(--color-text-main); font-family: var(--font-heading); font-size: 1.1rem; border-top: 1px solid var(--color-border); padding-top: 1rem;">
+                        Tela e Espectador
+                    </h4>
+
+                    <div class="form-group">
+                        <label for="screen-inches">Tamanho da Tela Desejado (Polegadas)</label>
+                        <input type="number" id="screen-inches" placeholder="Ex: 120" step="1" min="50" max="300">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="viewer-distance">Distância do Sofá (Espectador) até a tela (m)</label>
+                        <input type="number" id="viewer-distance" placeholder="Ex: 3.5" step="0.1" min="1">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="viewer-height">Altura dos Olhos do Espectador (m)</label>
+                        <input type="number" id="viewer-height" placeholder="Ex: 1.1" step="0.1" min="0.5" title="Distância do chão até os olhos sentado no sofá">
+                    </div>
+
+                    <button id="btn-calculate" class="btn btn-primary btn-large btn-block mt-4">
+                        CALCULAR POSICIONAMENTO
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Dashboard de Resultados -->
+            <div id="results-dashboard" class="results-panel fade-in" style="display: none;">
+                <h3 class="results-title">Resultados da Projeção</h3>
+                
+                <div class="results-grid">
+                    <!-- Card: Tela -->
+                    <div class="result-card">
+                        <h4>Dimensões da Tela (16:9)</h4>
+                        <div class="result-data">
+                            <span class="data-label">Largura:</span>
+                            <span id="res-screen-width" class="data-value">-- m</span>
+                        </div>
+                        <div class="result-data">
+                            <span class="data-label">Altura:</span>
+                            <span id="res-screen-height" class="data-value">-- m</span>
+                        </div>
+                    </div>
+
+                    <!-- Card: Experiência de Visão (Novo) -->
+                    <div class="result-card highlight-card">
+                        <h4>Experiência de Visão</h4>
+                        <div class="result-data" title="Recomendação THX (40° de imersão para cinema)">
+                            <span class="data-label">Distância Ideal (THX):</span>
+                            <span id="res-thx-distance" class="data-value accent-text">-- m</span>
+                        </div>
+                        <div class="result-data" title="Recomendação SMPTE (30° de imersão para uso misto)">
+                            <span class="data-label">Distância Ideal (SMPTE):</span>
+                            <span id="res-smpte-distance" class="data-value">-- m</span>
+                        </div>
+                        <div class="result-data" title="Baseada na altura dos olhos informada">
+                            <span class="data-label">Instalação da Tela (Altura da Base):</span>
+                            <span id="res-screen-bottom" class="data-value">-- m do chão</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Card: Projetor -->
+                    <div class="result-card highlight-card">
+                        <h4>Projetor Ideal</h4>
+                        <div class="result-data">
+                            <span class="data-label">Tipo Recomendado:</span>
+                            <span id="res-projector-type" class="data-value accent-text">--</span>
+                        </div>
+                        <div class="result-data">
+                            <span class="data-label">Throw Ratio Exigido:</span>
+                            <span id="res-throw-ratio" class="data-value">--</span>
+                        </div>
+                    </div>
+
+                    <!-- Card: Luminosidade (ANSI Lumens) -->
+                    <div class="result-card">
+                        <h4>Luminosidade (ANSI Lumens)</h4>
+                        <div class="result-data" title="Recomendação para Sala Escura (Cinema Dedicado)">
+                            <span class="data-label">Mínima (Sala Escura):</span>
+                            <span id="res-lumens-dark" class="data-value">-- lm</span>
+                        </div>
+                        <div class="result-data" title="Recomendação para meia-luz (Cortinas parciais)">
+                            <span class="data-label">Média (Penumbra):</span>
+                            <span id="res-lumens-medium" class="data-value">-- lm</span>
+                        </div>
+                        <div class="result-data" title="Recomendação para luz do dia (Sala de Estar aberta)">
+                            <span class="data-label">Máxima (Iluminada):</span>
+                            <span id="res-lumens-bright" class="data-value">-- lm</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Card: Posicionamento -->
+                    <div class="result-card">
+                        <h4>Localização no Cômodo</h4>
+                        <div class="result-data">
+                            <span class="data-label">Distância Máxima da Lente:</span>
+                            <span id="res-lens-distance" class="data-value">-- m</span>
+                        </div>
+                        <div class="result-data">
+                            <span class="data-label">Posição Estimada:</span>
+                            <span id="res-position-hint" class="data-value">--</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="text-align: center; margin-top: 3rem; margin-bottom: 1rem;">
+                    <button id="btn-generate-pdf" class="btn btn-primary btn-large">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                        EXPORTAR RESULTADOS (PDF)
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Image Modal -->
+    <div id="image-modal" class="image-modal">
+        <span class="close-modal">&times;</span>
+        <img class="modal-content" id="modal-img">
+    </div>
+
+    <script type="module" src="./js/storage.js"></script>
+    <script type="module" src="./js/main.js"></script>
+</body>
+</html>
